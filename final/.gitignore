@@ -5,3 +5,4 @@ deck/grid*.jpg
 deck/final_*.jpg
 data/*.csv
 *_log.txt
+final/deck/q_*.jpg
