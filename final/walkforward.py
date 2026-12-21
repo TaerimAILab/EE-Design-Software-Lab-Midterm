@@ -11,7 +11,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import common as C, search as S
 
 if __name__ == "__main__":
-    gens = int(sys.argv[1]) if len(sys.argv) > 1 else 10; pop = int(sys.argv[2]) if len(sys.argv) > 2 else 32
+    gens = int(sys.argv[1]) if len(sys.argv) > 1 else 8; pop = int(sys.argv[2]) if len(sys.argv) > 2 else 24
     px, sig, b, rf = C.load(); P = C.panels(px, sig); t0 = time.time()
     rets, rets_mid, chosen = [], [], {}
     with ProcessPoolExecutor(max_workers=14, initializer=S.init) as ex:

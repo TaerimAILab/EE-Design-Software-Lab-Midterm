@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>봉인된 알고리즘</title>
+<meta name="claude:search" content="변동성 통제형 급등주 운용 알고리즘의 최종 검증 보고서. 2001~2018년만 보고 규칙을 봉인한 뒤 2019~2026년에 한 번 연 결과, 수천 개의 평행우주 시뮬레이션 분포, 견딜 수 있는 최대 낙폭을 넣으면 설정을 역으로 찾아 주는 시뮬레이터가 있다. 흰 바탕에 붉은색과 남색 두 잉크로 그린 과학 도판 같은 차트 페이지. 백테스트, 워크포워드, 몬테카를로, 과적합 검증.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Noto+Serif+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaef);--mute:light-dark(#5b606b,#9aa1ad);--line:light-dark(#d9dbe0,#2a2f38);--soft:light-dark(#f4f5f7,#171b22);--red:light-dark(#c1121f,#ff5a63);--blue:light-dark(#0b4f8a,#5aa6e8);--gray:light-dark(#8a8f99,#7d8490);--pale:light-dark(#c9ccd2,#4a505b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Literata,"Noto Serif KR",Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px);border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-weight:600;line-height:1.12;margin:0 0 .5em}
+h1{font-size:clamp(32px,4.6vw,52px);letter-spacing:-.01em}
+h2{font-size:clamp(26px,3vw,38px)}
+h3{font-size:19px;margin-top:1.4em}
+p{margin:.4em 0 .9em;max-width:68ch}
+small,.note{font-size:13.5px;color:var(--mute)}
+nav{display:flex;gap:20px;flex-wrap:wrap;font-size:14.5px;padding:14px max(5vw,16px);border-bottom:1px solid var(--line)}
+nav a{color:var(--ink);text-decoration:none}nav a:hover{color:var(--red)}
+nav b{margin-right:auto}
+.hero{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start}
+@media(max-width:860px){.hero,.two{grid-template-columns:minmax(0,1fr)!important}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,48px)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:18px 24px;margin:18px 0}
+.fig b{display:block;font-size:clamp(28px,3.2vw,40px);line-height:1;font-weight:600}
+.fig span{font-size:13.5px;color:var(--mute)}
+.r{color:var(--red)}.bl{color:var(--blue)}
+svg{display:block;width:100%;overflow:visible}
+svg text{font:12.5px Literata,"Noto Serif KR",serif;fill:var(--mute)}
+.chart{height:340px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0;border-top:2px solid var(--ink);margin:12px 0 20px}
+.steps div{padding:12px 16px 12px 0;border-right:1px solid var(--line)}
+.steps div:last-child{border-right:0}
+.steps b{display:block;font-size:15px}.steps span{font-size:14px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;border-bottom:2px solid var(--ink)}
+.scroll{overflow-x:auto}
+code{font-size:13px;overflow-wrap:anywhere;background:var(--soft);padding:1px 5px;border-radius:3px}
+.bars div{display:grid;grid-template-columns:9em minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin:6px 0;font-size:14.5px}
+.bars i{display:block;height:14px;background:var(--pale)}
+.bars em{font-style:normal;text-align:right}
+label{font-size:14.5px;display:block;margin:14px 0 4px}
+input[type=range]{width:100%;height:44px;accent-color:var(--red)}
+select,input[type=number]{font:inherit;font-size:16px;height:44px;padding:0 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer}
+.seg button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.pick{border-top:2px solid var(--red);padding-top:14px;margin-top:10px}
+.pick b.big{font-size:clamp(30px,3.6vw,44px);line-height:1.05;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13.5px;color:var(--mute);margin:6px 0}
+.legend i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:6px}
+.hash{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+footer{font-size:13.5px;color:var(--mute)}
+#loading{font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.bars div{grid-template-columns:7em minmax(0,1fr) 4em}}
+</style>
+</head>
+<body>
+<nav class="scroll"><b>봉인된 알고리즘</b><a href="#seal">봉인</a><a href="#wf">워크포워드</a><a href="#mv">평행우주</a><a href="#inv">역설계</a><a href="#limits">한계</a></nav>
+
+<section class="band" style="border-top:0">
+ <div class="wrap hero">
+  <div>
+   <h1>규칙을 봉인하고 다시 물었다. 연 85%는 얼마나 진짜였나</h1>
+   <div class="legend" id="lg-hero"></div>
+   <svg id="c-hero" class="chart" role="img" aria-label="2019년부터 2026년까지 봉인 규칙, 중간발표 규칙, QQQ, 균등 보유의 누적 자산 곡선, 로그축"></svg>
+   <p class="note" id="loading">데이터 불러오는 중…</p>
+  </div>
+  <div>
+   <p>중간발표의 규칙은 2019~2026년 결과를 보면서 만들었다. 그래서 그 구간의 연 85%는 규칙의 실력과 맞춤의 효과가 섞여 있다. 최종 단계에서는 셋을 했다.</p>
+   <div class="figs" id="figs-hero"></div>
+   <p><b>봉인.</b> 2001~2018년만 보고 컴퓨터가 규칙을 찾게 한 뒤 해시로 잠그고, 2019년 이후를 딱 한 번 열었다.<br><b>평행우주.</b> 있을 수 있었던 다른 역사 수천 개에 상장폐지를 섞어 넣고 다시 돌렸다.<br><b>역설계.</b> 견딜 수 있는 낙폭을 말하면, 그 약속을 지키는 설정을 거꾸로 찾는다.</p>
+   <p class="note">모든 수치는 같은 코드와 같은 데이터로 실제로 돌린 과거 시뮬레이션이다. 투자 권유가 아니며 수익을 보장하지 않는다.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="seal">
+ <div class="wrap">
+  <h2>봉인 해제: 처음 보는 구간에서 연 85%는 40%가 됐다</h2>
+  <div class="steps" id="steps"></div>
+  <div class="two">
+   <div>
+    <h3>같은 구간, 다른 출생</h3>
+    <div class="bars" id="bars-test"></div>
+    <p class="note">2019-01-02 ~ 2026-10-23, 연평균 수익(CAGR). 중간발표 규칙은 이 구간을 보고 만들었고, 봉인 규칙은 이 구간을 보지 않았다. 중간발표의 85.4%가 여기서 82.0%인 것은 GARCH를 2001년부터의 긴 데이터로 추정했기 때문이다(규칙은 같다).</p>
+    <h3>설계 구간에서 검증 구간으로 넘어갈 때 줄어든 몫</h3>
+    <div class="bars" id="bars-decay"></div>
+    <p id="dsr-text"></p>
+   </div>
+   <div>
+    <h3>컴퓨터가 고른 규칙</h3>
+    <div class="scroll"><table id="t-params"><thead><tr><th>손잡이</th><th>중간발표</th><th>봉인</th></tr></thead><tbody></tbody></table></div>
+    <p id="params-read"></p>
+    <h3>전체 비교</h3>
+    <div class="scroll"><table id="t-periods"></table></div>
+    <p class="hash" id="hash"></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="wf">
+ <div class="wrap">
+  <h2 id="wf-title">워크포워드: 해마다 과거로만 다시 맞추고 다음 1년을 운용했다</h2>
+  <p>중간발표에서 약속한 "미래는 모르니까, 과거로 계속 다시 맞춘다"를 그대로 구현했다. Y년의 규칙은 Y−1년 말까지의 데이터로만 탐색해 고른다. 그래서 2010년부터 오늘까지 모든 날이 표본 외다.</p>
+  <div class="legend" id="lg-wf"></div>
+  <svg id="c-wf" class="chart" role="img" aria-label="2010년부터 2026년까지 워크포워드 운용과 비교 대상의 누적 자산, 로그축"></svg>
+  <div class="scroll"><table id="t-wf"></table></div>
+ </div>
+</section>
+
+<section class="band" id="mv">
+ <div class="wrap">
+  <h2 id="mv-title">평행우주: 한 번의 역사 대신 수천 개의 역사</h2>
+  <div class="two">
+   <div>
+    <p>실제 2001~2026년 시세에서 평균 126거래일짜리 날짜 묶음을 무작위로 이어 붙여 7.8년짜리 다른 역사를 만든다. 같은 날짜 묶음을 모든 종목에 같이 쓰므로 동반 폭락과 변동성 뭉침은 그대로 남는다. 아직 상장 전인 종목은 시장 민감도(β)와 그 종목 자신의 잔차 구간으로 채운다.</p>
+    <p>그리고 명단 편향을 직접 공격한다. 종목마다 해마다 λ의 확률로 상장폐지가 일어나 하루에 −55%를 잃고 거래가 멈춘다. −55%는 나스닥의 성과 관련 상장폐지 평균 수익률 수준(Shumway &amp; Warther, 1999)이고, λ는 가정이라 0~10%로 바꿔 본다.</p>
+    <p class="note">주의: 우주의 재료도 같은 180종목의 실제 수익률이라, 우주 안의 균등 보유조차 연 27~35%가 나온다. 그래서 절대 수익보다 같은 우주 안에서 균등 보유·엔진 없이와 비교한 상대 성적을 보는 것이 맞다.</p>
+    <label for="lam">연 상장폐지율 λ</label>
+    <div class="seg" id="lam" role="group" aria-label="상장폐지율"></div>
+   </div>
+   <div>
+    <div class="figs" id="figs-mv"></div>
+    <div class="scroll"><table id="t-mv"></table></div>
+   </div>
+  </div>
+  <h3>연평균 수익 분포</h3>
+  <div class="legend" id="lg-mv"></div>
+  <svg id="c-mv" class="chart" style="height:300px" role="img" aria-label="평행우주별 연평균 수익 분포"></svg>
+  <p class="note">한 줄 = 한 전략의 우주별 CAGR 분포(밀도). 세로 점선은 각 분포의 중앙값.</p>
+ </div>
+</section>
+
+<section class="band" id="inv">
+ <div class="wrap">
+  <h2>역설계: 견딜 수 있는 낙폭을 말하면, 설정이 나온다</h2>
+  <div class="hero">
+   <div>
+    <div class="legend" id="lg-inv"></div>
+    <svg id="c-fan" class="chart" role="img" aria-label="추천 설정의 자산 경로 분위수 부채꼴과 QQQ 중앙값"></svg>
+    <svg id="c-front" class="chart" style="height:300px" role="img" aria-label="설정별 낙폭 한도 위반 확률과 중앙 수익의 산점도"></svg>
+    <p class="note">아래 점 하나 = 설정 하나(σ*, 슬롯 수, 손절폭, 투자 비율 — 나머지는 국채). 가로는 한도보다 깊이 빠진 우주의 비율, 세로는 중앙 CAGR. 붉은 점이 추천, 회색 세로선이 허용 위험.</p>
+   </div>
+   <div>
+    <label for="dd">견딜 수 있는 최대 낙폭 <b id="dd-v"></b></label>
+    <input type="range" id="dd" min="20" max="85" step="1" value="50">
+    <label for="conf">이 약속을 지킬 확률</label>
+    <div class="seg" id="conf" role="group" aria-label="신뢰 수준"></div>
+    <label for="amt">처음 넣는 돈 (만 원)</label>
+    <input type="number" id="amt" min="10" step="10" value="1000" inputmode="numeric">
+    <div class="pick" id="pick"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="limits">
+ <div class="wrap two">
+  <div>
+   <h2>이 숫자들로도 지울 수 없는 것</h2>
+   <p><b>명단은 여전히 2026년에 골랐다.</b> 평행우주의 상장폐지 주입은 편향의 크기를 가늠할 뿐, 2001년에 실제로 존재했던 종목 명단을 되살리지는 못한다.</p>
+   <p><b>평행우주는 과거를 섞은 것이다.</b> 블록 부트스트랩은 과거에 없던 종류의 위기를 만들지 못한다. GARCH 계수는 종목마다 고정했다(실제 운용은 매년 재추정).</p>
+   <p><b>봉인은 우리 컴퓨터 안의 기록이다.</b> 봉인 커밋을 GitHub에 올려 제3자 시각을 남기는 것이 다음 단계다.</p>
+   <p><b>비용.</b> 편도 0.05%, 세금·슬리피지 없음.</p>
+  </div>
+  <div>
+   <h2>그래서 무엇을 믿을 수 있나</h2>
+   <p id="verdict"></p>
+  </div>
+ </div>
+</section>
+<footer class="band"><div class="wrap">전기전자심화설계및소프트웨어실습 · 8조 뫼비우스 · 최종 · 데이터: Yahoo Finance 조정 종가(yfinance 1.7), 무위험금리 ^IRX · 재현: <code>final/</code> 폴더의 search.py, unseal.py, walkforward.py, mc.py, inverse.py</div></footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = (x, d = 1) => (x >= 0 ? '' : '−') + Math.abs(x * 100).toFixed(d) + '%';
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const COL = {'봉인 규칙':'--red','중간발표 규칙':'--blue','엔진 없이':'--pale','QQQ':'--gray','균등':'--ink','워크포워드':'--red','중간규칙 고정':'--blue'};
+const DASH = {'QQQ':'4 3','균등':'1 3'};
+const legend = (el, names) => { $(el).innerHTML = names.map(n => `<span><i style="background:var(${COL[n]})"></i>${esc(n)}</span>`).join(''); };
+const NS = 'http://www.w3.org/2000/svg';
+
+function lineChart(svg, series, opt = {}) {
+  const draw = () => {
+    const W = svg.clientWidth, H = svg.clientHeight, m = {l: 44, r: 70, t: 10, b: 26};
+    const all = series.flatMap(s => s.pts);
+    const t0 = Math.min(...all.map(p => p[0])), t1 = Math.max(...all.map(p => p[0]));
+    const vs = all.map(p => Math.log(p[1]));
+    const y0 = Math.min(...vs), y1 = Math.max(...vs);
+    const X = t => m.l + (t - t0) / (t1 - t0) * (W - m.l - m.r), Y = v => H - m.b - (Math.log(v) - y0) / (y1 - y0 || 1) * (H - m.t - m.b);
+    let g = '';
+    const ticks = []; for (let k = -3; k <= 6; k++) for (const b of [1, 3]) { const v = b * 10 ** k; if (Math.log(v) >= y0 - 1e-9 && Math.log(v) <= y1 + 1e-9) ticks.push(v); }
+    ticks.forEach(v => { g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end">×${v >= 1 ? v : v.toFixed(2)}</text>`; });
+    const yA = new Date(t0).getFullYear(), yB = new Date(t1).getFullYear(), step = Math.max(1, Math.ceil((yB - yA) / Math.max(2, Math.floor((W - 120) / 70))));
+    for (let y = yA + 1; y <= yB; y += step) { const t = Date.UTC(y, 0, 1); g += `<text x="${X(t)}" y="${H - 6}" text-anchor="middle">${y}</text>`; }
+    (opt.marks || []).forEach(mk => { const x = X(mk.t); g += `<line x1="${x}" x2="${x}" y1="${m.t}" y2="${H - m.b}" stroke="var(--ink)" stroke-dasharray="2 3"/><text x="${x + 5}" y="${m.t + 12}" style="fill:var(--ink)">${esc(mk.label)}</text>`; });
+    const ends = [];
+    series.forEach(s => {
+      const d = s.pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('');
+      g += `<path d="${d}" fill="none" stroke="var(${COL[s.name]})" stroke-width="${s.w || 1.8}" ${DASH[s.name] ? `stroke-dasharray="${DASH[s.name]}"` : ''}/>`;
+      const last = s.pts[s.pts.length - 1]; ends.push({y: Y(last[1]), x: X(last[0]), s});
+    });
+    ends.sort((a, b) => a.y - b.y); for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 15) ends[i].y = ends[i - 1].y + 15;
+    ends.forEach(e => { const v = e.s.pts[e.s.pts.length - 1][1]; g += `<text x="${e.x + 6}" y="${e.y + 4}" style="fill:var(${COL[e.s.name]})">×${v >= 10 ? v.toFixed(0) : v.toFixed(1)}</text>`; });
+    svg.innerHTML = g;
+  };
+  const ro = new ResizeObserver(draw); ro.observe(svg);
+}
+const pts = c => c.map(([d, v]) => [Date.parse(d), v]);
+
+async function get(name) { const r = await fetch(name); if (!r.ok) throw new Error(name); return r.json(); }
+
+function seal(U) {
+  const T = U.periods['봉인 해제 2019~2026.10'], TR = U.periods['설계 구간 2001~2018'], F = U.periods['중간발표 이후 2026.10~12'];
+  const names = ['봉인 규칙', '중간발표 규칙', 'QQQ', '균등'];
+  legend('lg-hero', names);
+  lineChart($('c-hero'), names.map(n => ({name: n, pts: pts(T[n].curve), w: n === '봉인 규칙' ? 2.6 : 1.8})));
+  $('figs-hero').innerHTML = [
+    [pct(T['봉인 규칙'].CAGR), '봉인 규칙, 처음 보는 구간', 'r'], [pct(T['중간발표 규칙'].CAGR), '중간발표 규칙(같은 구간을 보고 설계)', 'bl'],
+    [pct(T['QQQ'].CAGR), 'QQQ', ''], [pct(T['균등'].CAGR), '180종목 균등', '']].map(([b, s, c]) => `<div class="fig"><b class="${c}">${b}</b><span>${esc(s)}</span></div>`).join('');
+  $('steps').innerHTML = [
+    ['1 · 탐색', `2001~2018년만 보고 진화 알고리즘이 ${U.n_trials.toLocaleString()}개 규칙을 시험`],
+    ['2 · 봉인', `고른 규칙을 SHA-256으로 잠그고 커밋 (${U.created.slice(0, 16)})`],
+    ['3 · 해제', '2019~2026년에 딱 한 번 실행, 다시 고치지 않음'],
+    ['4 · 비교', '같은 코드·같은 데이터의 중간발표 규칙, QQQ, 균등과 나란히']].map(([b, s]) => `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  const bars = (el, rows, max) => { $(el).innerHTML = rows.map(([n, v, c]) => `<div><span>${esc(n)}</span><i style="width:${Math.max(1, v / max * 100)}%;background:var(${c})"></i><em>${pct(v)}</em></div>`).join(''); };
+  const tr = ['봉인 규칙', '중간발표 규칙', '엔진 없이', '균등', 'QQQ'];
+  bars('bars-test', tr.map(n => [n, T[n].CAGR, COL[n]]), Math.max(...tr.map(n => T[n].CAGR)));
+  bars('bars-decay', [['봉인 · 2001~2018', TR['봉인 규칙'].CAGR, '--pale'], ['봉인 · 2019~2026', T['봉인 규칙'].CAGR, '--red'], ['중간 · 2019~2026', T['중간발표 규칙'].CAGR, '--pale'], ['중간 · 2001~2018', TR['중간발표 규칙'].CAGR, '--blue']], Math.max(TR['봉인 규칙'].CAGR, T['중간발표 규칙'].CAGR));
+  $('dsr-text').innerHTML = `규칙은 자기가 태어난 구간에서 가장 빛난다. 봉인 규칙은 설계 구간 ${pct(TR['봉인 규칙'].CAGR)}에서 처음 보는 구간 ${pct(T['봉인 규칙'].CAGR)}로, 중간발표 규칙은 반대로 설계 구간 ${pct(T['중간발표 규칙'].CAGR)}에서 처음 보는 과거 ${pct(TR['중간발표 규칙'].CAGR)}로 내려간다. 시도 ${U.n_trials.toLocaleString()}회를 보정한 Deflated Sharpe는 ${U.dsr.toFixed(3)}로 설계 구간 안에서는 우연이 아니었지만, 그것이 다음 시기의 성과를 약속하지는 않았다.`;
+  const lab = {N: '슬롯 수', thr: '그린라이트 3개월 상승 기준', sigma_star: '목표 변동성 σ*', stop: '손절폭', k: '횡보 탈출 변동성 비율 k', up_th: '횡보 탈출 상승 비중 u', min_hold: '최소 보유일', cooldown: '재진입 금지일', surge: '재폭발 20일 기준', trend_up: '추세 on 배수', trend_dn: '추세 off 배수', dir_on: '방향 보정(하락 비중)'};
+  const fmt = (k, v) => k === 'dir_on' ? (v ? '켬' : '끔') : ['thr', 'sigma_star', 'stop', 'surge', 'up_th'].includes(k) ? pct(v, 0) : ['k', 'trend_up', 'trend_dn'].includes(k) ? (+v).toFixed(2) : String(v);
+  $('t-params').tBodies[0].innerHTML = Object.keys(lab).map(k => `<tr><td>${esc(lab[k])}</td><td>${esc(fmt(k, U.mid_params[k]))}</td><td class="${fmt(k, U.mid_params[k]) !== fmt(k, U.params[k]) ? 'r' : ''}">${esc(fmt(k, U.params[k]))}</td></tr>`).join('');
+  $('params-read').textContent = U.params_read || '';
+  const per = Object.keys(U.periods), cols = ['봉인 규칙', '중간발표 규칙', '엔진 없이', 'QQQ', '균등'];
+  $('t-periods').innerHTML = `<thead><tr><th>구간 · CAGR / 최대낙폭</th>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>` +
+    per.map(p => `<tr><td>${esc(p)}</td>${cols.map(c => { const s = U.periods[p][c]; return `<td>${p.includes('이후') ? pct(s.cum) + ' 누적' : pct(s.CAGR)} / ${pct(s.MDD, 0)}</td>`; }).join('')}</tr>`).join('') + '</tbody>';
+  $('hash').textContent = `봉인 파일 final/out/seal.json · SHA-256 ${U.hash} · 커밋 ${U.commit || ''}`;
+  return {T, TR, F};
+}
+
+function wf(W) {
+  const names = ['워크포워드', '중간규칙 고정', 'QQQ', '균등'];
+  legend('lg-wf', names);
+  lineChart($('c-wf'), names.map(n => ({name: n, pts: pts(W.curves[n]), w: n === '워크포워드' ? 2.6 : 1.8})));
+  const S = W.stats;
+  if (W.title) $('wf-title').textContent = W.title;
+  $('t-wf').innerHTML = `<thead><tr><th>2010 ~ 2026-12</th><th>CAGR</th><th>최대낙폭</th><th>샤프</th></tr></thead><tbody>` + names.map(n => `<tr><td>${esc(n)}</td><td>${pct(S[n].CAGR)}</td><td>${pct(S[n].MDD, 0)}</td><td>${S[n].Sharpe.toFixed(2)}</td></tr>`).join('') + '</tbody>';
+}
+
+function mv(M) {
+  const names = ['봉인 규칙', '중간발표 규칙', '엔진 없이', '균등', 'QQQ'];
+  legend('lg-mv', names);
+  let lam = M.lams.includes(0.06) ? 0.06 : M.lams[0];
+  if (M.title) $('mv-title').textContent = M.title;
+  const seg = $('lam');
+  seg.innerHTML = M.lams.map(l => `<button type="button" data-l="${l}" aria-pressed="${l === lam}">${l === 0 ? '없음' : '연 ' + Math.round(l * 100) + '%'}</button>`).join('');
+  const q = (a, p) => { const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
+  const med = a => q(a, 0.5);
+  const svg = $('c-mv');
+  const draw = () => {
+    const R = M.rows[String(lam)], Wd = svg.clientWidth, H = svg.clientHeight, m = {l: 10, r: 10, t: 10, b: 26};
+    const lo = -0.4, hi = 2.0, X = v => m.l + (Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo) * (Wd - m.l - m.r);
+    const bins = 60, dens = {};
+    let ymax = 0;
+    names.forEach(n => { const h = new Array(bins).fill(0); R[n].cagr.forEach(v => { h[Math.min(bins - 1, Math.max(0, Math.floor((v - lo) / (hi - lo) * bins)))]++; }); const sm = h.map((_, i) => (h[i - 1] || 0) * .25 + h[i] * .5 + (h[i + 1] || 0) * .25); dens[n] = sm.map(c => c / R[n].cagr.length); ymax = Math.max(ymax, ...dens[n]); });
+    const Y = c => H - m.b - c / ymax * (H - m.t - m.b);
+    let g = '';
+    for (let v = -0.25; v <= hi; v += 0.25) g += `<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--line)"/><text x="${X(v)}" y="${H - 6}" text-anchor="middle">${Math.round(v * 100)}%</text>`;
+    names.forEach(n => {
+      const d = dens[n].map((c, i) => (i ? 'L' : 'M') + X(lo + (i + .5) / bins * (hi - lo)).toFixed(1) + ' ' + Y(c).toFixed(1)).join('');
+      g += `<path d="${d}" fill="none" stroke="var(${COL[n]})" stroke-width="${n === '봉인 규칙' || n === '중간발표 규칙' ? 2.4 : 1.6}" ${DASH[n] ? `stroke-dasharray="${DASH[n]}"` : ''}/>`;
+      const mx = X(med(R[n].cagr)); g += `<line x1="${mx}" x2="${mx}" y1="${m.t}" y2="${H - m.b}" stroke="var(${COL[n]})" stroke-dasharray="2 3"/>`;
+    });
+    svg.innerHTML = g;
+  };
+  const ro = new ResizeObserver(draw); ro.observe(svg);
+  const table = () => {
+    const R = M.rows[String(lam)], qq = R['QQQ'].cagr;
+    const beat = n => R[n].cagr.filter((v, i) => v > qq[i]).length / qq.length, ew = R['균등'].cagr;
+    const beatE = n => R[n].cagr.filter((v, i) => v > ew[i]).length / ew.length;
+    const loss = n => R[n].cagr.filter(v => v < 0).length / R[n].cagr.length;
+    $('t-mv').innerHTML = `<thead><tr><th>${lam === 0 ? '상장폐지 없음' : '상장폐지 연 ' + Math.round(lam * 100) + '%'}</th><th>중앙 CAGR</th><th>하위 5%</th><th>중앙 낙폭</th><th>QQQ 이김</th><th>균등 이김</th><th>원금 손실</th></tr></thead><tbody>` +
+      names.map(n => `<tr><td>${esc(n)}</td><td>${pct(med(R[n].cagr))}</td><td>${pct(q(R[n].cagr, 0.05))}</td><td>${pct(med(R[n].mdd), 0)}</td><td>${n === 'QQQ' ? '—' : pct(beat(n), 0)}</td><td>${n === '균등' || n === 'QQQ' ? '—' : pct(beatE(n), 0)}</td><td>${pct(loss(n), 0)}</td></tr>`).join('') + '</tbody>';
+    $('figs-mv').innerHTML = [[R['중간발표 규칙'].cagr.length.toLocaleString(), '이 시나리오의 우주 수', ''], [pct(beat('중간발표 규칙'), 0), '중간발표 규칙이 QQQ를 이긴 우주', 'bl'], [pct(beatE('중간발표 규칙'), 0), '중간발표 규칙이 균등 보유를 이긴 우주', '']].map(([b, s, c]) => `<div class="fig"><b class="${c}">${b}</b><span>${esc(s)}</span></div>`).join('');
+  };
+  seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; lam = +b.dataset.l; seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); table(); draw(); });
+  table();
+}
+
+function inv(I) {
+  let conf = 0.9;
+  const cs = $('conf');
+  cs.innerHTML = [0.8, 0.9, 0.95].map(c => `<button type="button" data-c="${c}" aria-pressed="${c === conf}">${Math.round(c * 100)}%</button>`).join('');
+  legend('lg-inv', ['봉인 규칙', 'QQQ']);
+  $('lg-inv').innerHTML = `<span><i style="background:var(--red)"></i>추천 설정 · 중앙과 5~95% 범위</span><span><i style="background:var(--gray)"></i>QQQ 중앙</span>`;
+  const med = a => { const s = [...a].sort((x, y) => x - y), h = s.length / 2; return s.length % 2 ? s[Math.floor(h)] : (s[h - 1] + s[h]) / 2; };
+  const name = c => (c.sigma_star > 10 ? '엔진 끔' : `σ* ${pct(c.sigma_star, 0)}`) + ` · 슬롯 ${c.N} · 손절 ${pct(c.stop, 0)}` + ((c.mix ?? 1) < 1 ? ` · 투자 ${pct(c.mix, 0)}` : '');
+  const fan = $('c-fan'), fr = $('c-front');
+  let state = {};
+  const compute = () => {
+    const D = -$('dd').value / 100; $('dd-v').textContent = '−' + $('dd').value + '%';
+    const rows = I.configs.map(c => ({c, bad: c.mdd.filter(v => v < D).length / c.mdd.length, med: med(c.cagr)}));
+    const ok = rows.filter(r => r.bad <= 1 - conf);
+    const best = ok.sort((a, b) => b.med - a.med)[0];
+    state = {rows, best, D};
+    const amt = Math.max(0, +$('amt').value || 0);
+    if (!best) {
+      $('pick').innerHTML = `<b class="big">이 약속을 지키는 설정이 없다</b><p>격자 안의 모든 설정이 ${Math.round(conf * 100)}% 확률로 −${$('dd').value}% 안에 머물지 못했다. 한도를 넓히거나 확률을 낮춰 보자. QQQ도 이 우주들에서 ${pct(I.qqq.mdd.filter(v => v < D).length / I.qqq.mdd.length, 0)}가 한도를 넘었다.</p>`;
+    } else {
+      const c = best.c, yrs = I.months / 12, f = c.fan[2][c.fan[2].length - 1], f5 = c.fan[0][c.fan[0].length - 1], f95 = c.fan[4][c.fan[4].length - 1];
+      const won = x => Math.round(amt * x).toLocaleString() + '만 원';
+      $('pick').innerHTML = `<span class="note">추천 설정</span><b class="big">${esc(name(c))}</b>
+        <p>평행우주 ${c.cagr.length}개 중 ${pct(1 - best.bad, 0)}에서 최대 낙폭이 −${$('dd').value}% 안에 머물렀다. 중앙 연 수익 <b class="r">${pct(best.med)}</b>, QQQ 중앙 ${pct(med(I.qqq.cagr))}.</p>
+        <p>${won(1)}을 넣으면 약 ${yrs.toFixed(1)}년 뒤 중앙 <b>${won(f)}</b>, 운이 나쁜 5%는 ${won(f5)} 이하, 좋은 5%는 ${won(f95)} 이상.</p>
+        <p class="note">한도를 지키는 설정 ${ok.length}개 / 전체 ${I.configs.length}개. 기반 규칙: ${I.base === 'seal' ? '봉인 규칙' : '중간발표 규칙'}, 상장폐지 연 ${Math.round(I.lam * 100)}%.</p>`;
+    }
+    drawFan(); drawFront();
+  };
+  const drawFan = () => {
+    const b = state.best, W = fan.clientWidth, H = fan.clientHeight, m = {l: 44, r: 16, t: 10, b: 26};
+    if (!b) { fan.innerHTML = ''; return; }
+    const F = b.c.fan, Q = I.qqq.fan[2], n = F[0].length;
+    const lo = Math.log(Math.min(...F[0], ...Q)), hi = Math.log(Math.max(...F[4], ...Q));
+    const X = i => m.l + i / (n - 1) * (W - m.l - m.r), Y = v => H - m.b - (Math.log(v) - lo) / (hi - lo) * (H - m.t - m.b);
+    const path = a => a.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join('');
+    const band = (a, z) => path(a) + z.map((v, i) => ({v, i})).reverse().map(({v, i}) => 'L' + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join('') + 'Z';
+    let g = '';
+    for (let k = -2; k <= 4; k++) for (const s of [1, 3]) { const v = s * 10 ** k; if (Math.log(v) >= lo && Math.log(v) <= hi) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end">×${v}</text>`; }
+    for (let y = 1; y <= n / 12; y++) g += `<text x="${X(y * 12)}" y="${H - 6}" text-anchor="middle">${y}년</text>`;
+    g += `<path d="${band(F[0], F[4])}" fill="var(--red)" opacity=".12"/><path d="${band(F[1], F[3])}" fill="var(--red)" opacity=".18"/>`;
+    g += `<path d="${path(Q)}" fill="none" stroke="var(--gray)" stroke-width="1.6" stroke-dasharray="4 3"/><path d="${path(F[2])}" fill="none" stroke="var(--red)" stroke-width="2.6"/>`;
+    fan.innerHTML = g;
+  };
+  const drawFront = () => {
+    const {rows, best} = state, W = fr.clientWidth, H = fr.clientHeight, m = {l: 44, r: 16, t: 10, b: 30};
+    const ymax = Math.max(...rows.map(r => r.med)) * 1.05, ymin = Math.min(0, ...rows.map(r => r.med));
+    const X = v => m.l + v * (W - m.l - m.r), Y = v => H - m.b - (v - ymin) / (ymax - ymin) * (H - m.t - m.b);
+    let g = '';
+    for (let v = 0; v <= 1.0001; v += 0.25) g += `<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--line)"/><text x="${X(v)}" y="${H - 10}" text-anchor="middle">${Math.round(v * 100)}%</text>`;
+    for (let v = 0; v <= ymax; v += 0.2) g += `<text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end">${Math.round(v * 100)}%</text>`;
+    g += `<line x1="${X(1 - conf)}" x2="${X(1 - conf)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--gray)" stroke-width="2"/>`;
+    rows.forEach(r => { g += `<circle cx="${X(r.bad)}" cy="${Y(r.med)}" r="${r === best ? 7 : 4}" fill="${r === best ? 'var(--red)' : r.c.sigma_star > 10 ? 'none' : 'var(--blue)'}" stroke="${r.c.sigma_star > 10 ? 'var(--ink)' : 'none'}" opacity="${r === best ? 1 : .55}"><title>${esc(name(r.c))}: 위반 ${pct(r.bad, 0)}, 중앙 ${pct(r.med)}</title></circle>`; });
+    g += `<text x="${W - m.r}" y="${m.t + 12}" text-anchor="end">빈 원 = 엔진 끔</text>`;
+    fr.innerHTML = g;
+  };
+  cs.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; conf = +b.dataset.c; cs.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); compute(); });
+  ['dd', 'amt'].forEach(id => $(id).addEventListener('input', compute));
+  const ro1 = new ResizeObserver(() => { if (state.rows) { drawFan(); drawFront(); } }); ro1.observe(fan);
+  compute();
+}
+
+(async () => {
+  try {
+    const [U, W, M, I] = await Promise.all(['data/unseal.json', 'data/walkforward.json', 'data/mc.json', 'data/inverse.json'].map(n => get(n).catch(() => null)));
+    if (!U) throw new Error('unseal.json');
+    seal(U); if (W) wf(W); if (M) mv(M); if (I) inv(I);
+    $('verdict').textContent = U.verdict || '';
+    $('loading').remove();
+  } catch (e) { $('loading').textContent = '데이터를 불러오지 못했다: ' + e.message; }
+})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

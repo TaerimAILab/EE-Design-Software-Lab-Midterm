@@ -1,2 +1,7 @@
 out/*_trials.csv
 __pycache__/
+deck/png/
+deck/grid*.jpg
+deck/final_*.jpg
+data/*.csv
+*_log.txt
