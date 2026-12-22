@@ -45,7 +45,7 @@ nw = sum(r["nn"] < r["garch"] for r in CMP["years"])
 ticker = [["예측 정확도 승", None, f"딥러닝 {nw}/{len(CMP['years'])}년"], ["칼마 GARCH 엔진", None, f"{ST['GARCH 엔진']['calmar']:.2f}"], ["칼마 딥러닝 엔진", None, f"{ST['딥러닝 엔진']['calmar']:.2f}"],
           ["GARCH 낙폭", ST["GARCH 엔진"]["MDD"]], ["딥러닝 낙폭", ST["딥러닝 엔진"]["MDD"]], ["GARCH 연수익", ST["GARCH 엔진"]["CAGR"]], ["딥러닝 연수익", ST["딥러닝 엔진"]["CAGR"]],
           ["DM 전체 p", None, f"{PALL['dm_p']:.4f}"], ["DM 2019~ p", None, f"{P19['dm_p']:.2f}"], ["GRU 파라미터", None, f"{npar:,}"], ["학습 표본", None, f"{nsamp:,}"]]
-D = dict(cmp=CMP, term=term, code=code, npar=npar, nsamp=nsamp, glitch=glitch, torch=torch.__version__.split("+")[0], ticker=ticker)
+D = dict(grid=json.loads((OUT / "dl_seal.json").read_text(encoding="utf-8"))["grid"], cmp=CMP, term=term, code=code, npar=npar, nsamp=nsamp, glitch=glitch, torch=torch.__version__.split("+")[0], ticker=ticker)
 blob = json.dumps(D, ensure_ascii=False, separators=(",", ":"), default=float).replace("</", "<\\/")
 out = (SH / "src.html").read_text(encoding="utf-8").replace("/*DATA*/null", blob)
 (SH / "index.html").write_text(out, encoding="utf-8"); print("show_dl/index.html", len(out) // 1024, "KB")

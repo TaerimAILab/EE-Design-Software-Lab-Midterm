@@ -208,6 +208,15 @@ canvas{display:block}
     <aside>구조입니다. 종목마다 지난 20일의 수익률, 흔들림의 크기, 시장 전체인 QQQ의 움직임을 GRU에 넣습니다. GRU는 순서가 있는 데이터를 기억하며 읽는 신경망입니다. 마지막 출력은 단순 지수평균 변동성에 신경망이 배운 보정을 더한 값입니다. 학습 목표는 변동성 예측의 표준 손실인 QLIKE입니다.</aside>
   </section>
 
+  <!-- 4-2 어떻게 만들었나 -->
+  <section class="s" data-sec="HOW IT WAS BUILT">
+    <div class="eye in">딥러닝 엔진을 만든 과정</div>
+    <div class="h in" style="--d:100">입력 · 학습 · 봉인 · 재학습, <em>네 단계</em></div>
+    <div class="row" style="margin-top:40px;gap:22px;align-items:stretch" id="bd"></div>
+    <div class="foot" id="bd-foot"></div>
+    <aside>딥러닝 엔진을 어떻게 만들었는지 네 단계로 말씀드리겠습니다. 첫째, 입력입니다. 종목마다 지난 20일의 수익률, 흔들림, 지수평균 변동성, 그리고 시장 전체인 QQQ의 수익률과 흔들림, 다섯 가지를 넣습니다. 둘째, 학습입니다. 변동성 예측의 표준 손실인 QLIKE를 줄이도록, AdamW로 2018년까지의 43만 개 장면을 학습합니다. 노트북 CPU로 9초 정도 걸립니다. 셋째, 설정 봉인입니다. 기억 길이와 신경망 크기 후보 네 개를 2014년까지로 학습하고 2015년부터 2018년으로 검증해서, GARCH보다 가장 많이 나아진 설정을 골랐습니다. 그리고 해시로 잠갔습니다. 2019년 이후 데이터는 이때까지 한 번도 보지 않았습니다. 넷째, 해마다 재학습입니다. GARCH와 똑같이, 매년 그 전해까지의 데이터로만 모델을 새로 만들어 2005년부터 2026년까지 22개 모델을 만들었습니다.</aside>
+  </section>
+
   <!-- 5 VS Code 1 -->
   <section class="s" data-sec="LIVE · TRAINING">
     <div class="eye in" style="color:var(--green)">시연 1 · VS Code에서 지금 학습</div>
@@ -392,6 +401,19 @@ function vsc(el,key){const T=D.term[key];el.innerHTML=`<div class="vt"><i style=
   <div class="vpanel"><div class="vptabs"><span>문제</span><span>출력</span><span class="on">터미널</span><em>Python Debug Console</em></div><pre class="vterm" data-k="${key}">${T}</pre></div></div></div>
   <div class="vstat"><span>⎇ final/three-pillars</span><span>Python 3.12 · torch ${D.torch}</span><span style="margin-left:auto">UTF-8 · LF</span></div>`;}
 $$('[data-term]').forEach(el=>vsc(el,el.dataset.term));
+// 만든 과정 4단계
+(function(){const c=D.cmp.seal.cfg,G=D.grid||[],best=G.find(g=>g.L===c.L&&g.h===c.h);
+  const step=(n,t,col,body,d)=>`<div class="card in" style="--d:${d};flex:1;padding:24px 24px 22px;border-top:4px solid ${col}"><div class="row" style="align-items:baseline;gap:12px"><span style="font:800 46px var(--num);color:${col}">${n}</span><span style="font:900 30px var(--kr)">${t}</span></div>${body}</div>`;
+  const li=a=>a.map(x=>`<div style="display:flex;gap:10px;margin-top:9px;font:500 19px/1.35 var(--kr);color:var(--mute)"><span style="color:var(--dim)">·</span><span>${x}</span></div>`).join('');
+  const kv=a=>`<div style="margin-top:12px;display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font:500 18px var(--kr)">${a.map(([k,v])=>`<span style="color:var(--dim)">${k}</span><b class="mono" style="color:var(--ink);font:700 18px var(--mono)">${v}</b>`).join('')}</div>`;
+  const s1=li([`수익률 <span class="mono" style="color:var(--ink)">r</span>`,`흔들림 <span class="mono" style="color:var(--ink)">log r²</span>`,`지수평균 변동성 (EWMA 0.94)`,`QQQ 수익률`,`QQQ 흔들림`])+`<div class="mono" style="margin-top:14px;font:700 19px var(--mono);color:var(--violet)">5개 × 지난 ${c.L}일</div><div class="t24" style="font-size:17px;margin-top:6px">177종목이 한 모델을 함께 씀<br>오류 의심 ${D.glitch}칸은 양쪽 모두 제외</div>`;
+  const s2=`<div class="mono" style="margin-top:12px;font:700 18px var(--mono);color:var(--amber)">QLIKE = log σ² + r²/σ²</div>`+kv([['모델',`GRU 1층 · 은닉 ${c.h}`],['보정층','17→16→1 · GELU'],['파라미터',D.npar.toLocaleString()+'개'],['최적화','AdamW'],['학습률',c.lr],['배치','4,096'],['에폭',`${c.epochs} × ${c.n.toLocaleString()}`],['학습 표본',D.nsamp.toLocaleString()],['시간','CPU 약 9초']]);
+  const rows=G.map(g=>{const on=g.L===c.L&&g.h===c.h;return `<div style="display:flex;justify-content:space-between;padding:6px 10px;margin-top:6px;border-radius:7px;background:${on?'rgba(180,140,255,.14)':'transparent'};border:1px solid ${on?'rgba(180,140,255,.5)':'#1b2331'};font:600 17px var(--mono);color:${on?'var(--ink)':'var(--mute)'}"><span>기억 ${g.L}일 · 은닉 ${g.h}</span><span style="color:${on?'var(--violet)':'var(--dim)'}">${(g.garch-g.qlike>=0?'+':'')}${(g.garch-g.qlike).toFixed(4)}${on?' ◀':''}</span></div>`}).join('');
+  const s3=`<div class="t24" style="font-size:17px;margin-top:10px">학습 ~2014 · 검증 2015~2018<br>GARCH 대비 개선폭이 가장 큰 설정</div>${rows}<div class="mono" style="margin-top:12px;font:600 14px var(--mono);color:var(--dim);word-break:break-all">SHA-256 ${D.cmp.seal.hash.slice(0,32)}…</div><div class="t24" style="font-size:16px;margin-top:4px;color:var(--amber)">2019년 이후 데이터는 봉인 전까지 안 봄</div>`;
+  const yrs=D.cmp.years.map(r=>r.year);
+  const s4=`<div class="t24" style="font-size:18px;margin-top:10px">y년 예측 = y−1년 말까지로만 학습<br>GARCH와 똑같은 일정</div><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:14px">${yrs.map((y,i)=>`<div class="pop" style="--d:${1700+i*60};padding:5px 0;text-align:center;border-radius:5px;font:700 14px var(--mono);background:${y>=2019?'rgba(255,180,0,.14)':'#111722'};color:${y>=2019?'var(--amber)':'var(--mute)'};border:1px solid ${y>=2019?'rgba(255,180,0,.4)':'#1b2331'}">${String(y).slice(2)}</div>`).join('')}</div><div style="font:900 30px var(--kr);margin-top:14px">모델 <span style="color:var(--violet)">${yrs.length}개</span></div><div class="t24" style="font-size:16px">주황 = 봉인 후 처음 보는 해</div>`;
+  $('#bd').innerHTML=step(1,'입력','var(--blue)',s1,250)+step(2,'학습','var(--violet)',s2,600)+step(3,'설정 봉인','var(--amber)',s3,950)+step(4,'해마다 재학습','var(--green)',s4,1300);
+  $('#bd-foot').textContent=`PyTorch ${D.torch} CPU · 코드 final/dl_vol.py (tune → walk) · 봉인 ${D.cmp.seal.created}`;})();
 // 정확도 옆
 $('#acc-side').innerHTML=[['딥러닝이 이긴 해',`${NW} / ${YRS.length}`,'var(--violet)'],['전체 2005~2026',`DM t = ${PALL.dm_t.toFixed(2)} · p = ${PALL.dm_p<0.001?PALL.dm_p.toExponential(1):PALL.dm_p.toFixed(3)}`,'var(--violet)'],['처음 보는 2019~2026',`DM t = ${P19.dm_t.toFixed(2)} · p = ${P19.dm_p.toFixed(2)}`,'var(--mute)']].map((x,i)=>`<div class="card in" style="--d:${2200+i*250};padding:24px 28px;margin-bottom:18px"><div class="lab">${x[0]}</div><div style="font:800 ${i?30:64}px var(--num);color:${x[2]};margin-top:8px">${x[1]}</div></div>`).join('')+
   `<div class="t24 in" style="--d:3000;font-size:20px">DM 검정: 두 예측의 일별 손실 차이가 0인지 본다. p가 작을수록 우연이 아니다. 처음 보는 구간에선 <b style="color:var(--ink)">평균은 앞서지만 뚜렷하지 않다</b>.</div>`;
