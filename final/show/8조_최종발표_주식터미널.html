@@ -1013,7 +1013,7 @@ function vsc(el,key){const T=D.term[key];el.innerHTML=`<div class="vt"><i style=
   <div class="vb"><div class="vside"><b>탐색기</b>${['final/','  dl_vol.py','  dl_compare.py','  dl_demo.py','  out/','    dl_seal.json','    dl_compare.json'].map((f,i)=>`<div${i===3?' class="on"':''}>${f.replace(/ /g,'&nbsp;')}</div>`).join('')}</div>
   <div class="vmain"><div class="vtabs"><span class="on">dl_demo.py</span><span>dl_vol.py</span></div><pre class="vcode">${D.code}</pre>
   <div class="vpanel"><div class="vptabs"><span>문제</span><span>출력</span><span class="on">터미널</span><em>Python Debug Console</em></div><pre class="vterm" data-k="${key}">${T}</pre></div></div></div>
-  <div class="vstat"><span>⎇ final/three-pillars</span><span>Python 3.12 · torch ${D.torch}</span><span style="margin-left:auto">UTF-8 · LF</span></div>`;}
+  <div class="vstat"><span>⎇ final/three-pillars</span><span>Python 3.11 · torch ${D.torch}</span><span style="margin-left:auto">UTF-8 · LF</span></div>`;}
 $$('[data-term]').forEach(el=>vsc(el,el.dataset.term));
 // 만든 과정 4단계
 (function(){const c=D.cmp.seal.cfg,G=D.grid||[],best=G.find(g=>g.L===c.L&&g.h===c.h);
