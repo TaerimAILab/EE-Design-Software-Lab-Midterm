@@ -2,6 +2,17 @@
   "version": "0.2.0",
   "configurations": [
     {
+      "name": "딥러닝 vs GARCH 결과판만 보기 (3초)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/final/dl_scoreboard.py",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "PYTHONUTF8": "1"
+      }
+    },
+    {
       "name": "라이브 시연 (단계마다 엔터)",
       "type": "debugpy",
       "request": "launch",

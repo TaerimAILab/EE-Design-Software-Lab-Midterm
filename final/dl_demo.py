@@ -8,6 +8,8 @@ import sys, json, time, hashlib, pathlib, os
 import numpy as np, pandas as pd, torch, torch.nn as nn
 HERE = pathlib.Path(__file__).resolve().parent; OUT = HERE / "out"
 sys.path.insert(0, str(HERE)); os.system("")
+try: sys.stdout.reconfigure(encoding="utf-8")
+except Exception: pass
 AUTO = "--auto" in sys.argv
 R_, B_, Y_, G_, C_, M_, D_, W_, X_, BOLD = ("\033[91m", "\033[94m", "\033[93m", "\033[92m", "\033[96m", "\033[95m", "\033[90m", "\033[97m", "\033[0m", "\033[1m")
 def head(n, t): print(f"\n{Y_}{BOLD}━━━ {n} ━━━ {t} {'━' * max(4, 56 - len(t) * 2)}{X_}")
@@ -93,10 +95,8 @@ for nm, row in CMP["strategy"].items():
 wait()
 
 # 5 판정 ──────────────────────────────────────────────────────
-head("5", "판정")
-p19 = CMP["periods"]["2019~2026 (표본 외)"]; st = CMP["strategy"]["2019-01 ~ 2026-10"]
-acc = "딥러닝" if p19["nn"] < p19["garch"] else "GARCH"; sig_ = p19["dm_p"] < 0.05
-cal = "딥러닝" if st["딥러닝 엔진"]["calmar"] > st["GARCH 엔진"]["calmar"] else "GARCH"
-print(f"  예측 정확도(2019~2026): {BOLD}{acc}{X_} 우세 · {'통계적으로 유의 (p < 0.05)' if sig_ else '통계적으로 뚜렷한 차이는 아님'}")
-print(f"  전략 칼마(2019~2026): GARCH {st['GARCH 엔진']['calmar']:.2f} vs 딥러닝 {st['딥러닝 엔진']['calmar']:.2f} → {BOLD}{cal}{X_}")
+head("5", "판정 · 최종 결과판 (승자와 결론 문장은 숫자로 자동 결정)")
+from dl_scoreboard import scoreboard
+scoreboard(CMP)
+print(f"  {D_}표로 보기: final/DL_RESULTS.md (VS Code에서 열고 Ctrl+Shift+V) · 결과판만 다시: python final/dl_scoreboard.py{X_}")
 print(f"\n{C_}{BOLD}  ∞ 시연 끝 · 총 {time.time() - t_all:.0f}초{X_}\n")

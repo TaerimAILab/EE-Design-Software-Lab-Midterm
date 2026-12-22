@@ -6,6 +6,8 @@ FIN = pathlib.Path(__file__).resolve().parent; OUT = FIN / "out"; SH = FIN / "sh
 CMP = json.loads((OUT / "dl_compare.json").read_text(encoding="utf-8"))
 raw = (OUT / "dl_demo_capture.ansi").read_text(encoding="utf-8")
 lines = [l.split("\r")[-1] for l in raw.replace("\r\n", "\n").split("\n")]
+# 덱 안 브라우저 글꼴은 한글 폭이 정확히 2칸이 아니라서 결과판 오른쪽 테두리를 뗀다(VS Code 터미널에선 반듯하다)
+lines = [re.sub(r" *\x1b\[93m┃\x1b\[0m$", "", l).replace("┓", "━").replace("┫", "━").replace("┛", "━") for l in lines]
 _ep = re.compile(r"에폭 \d+/\d+")
 lines = [l for i, l in enumerate(lines) if not (_ep.search(l) and i + 1 < len(lines) and _ep.search(lines[i + 1]))]
 CLS = {"91": "r", "94": "b", "93": "y", "92": "g", "96": "c", "95": "m", "90": "d", "97": "w", "1": "bo"}
