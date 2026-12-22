@@ -1,0 +1,30 @@
+{
+ "px_long.csv": {
+  "sha256": "e7e7ea3760153156aee1cc4478235405d85bf7cd04f249b804c8ff7825183f74",
+  "rows": 6782,
+  "cols": 177,
+  "start": "2000-01-03",
+  "end": "2026-12-18"
+ },
+ "bench_long.csv": {
+  "sha256": "885384406492fbaee5d835d95f6d1ddbed3a65a2ac7c1f3eb46ad1d8b2eac18c",
+  "rows": 6782,
+  "cols": 3,
+  "start": "2000-01-03",
+  "end": "2026-12-18"
+ },
+ "garch_long.csv": {
+  "sha256": "ea010a3f775f5bb486a7d9b8183fca4454a05df8d4cc851f831aaa2fc0732011",
+  "rows": 6782,
+  "cols": 177,
+  "start": "2000-01-03",
+  "end": "2026-12-18"
+ },
+ "dl_long.csv": {
+  "sha256": "b8011e33d9e416d1a422009fdbe77b8d3d7d734e5bc4da76f878318fa2c910da",
+  "rows": 6782,
+  "cols": 177,
+  "start": "2000-01-03",
+  "end": "2026-12-18"
+ }
+}

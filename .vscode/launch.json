@@ -2,6 +2,31 @@
   "version": "0.2.0",
   "configurations": [
     {
+      "name": "데이터 출처 증명 (오프라인, 10초)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/final/data_proof.py",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "PYTHONUTF8": "1"
+      }
+    },
+    {
+      "name": "데이터 출처 증명 + Yahoo 원천 대조 (인터넷)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/final/data_proof.py",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "PYTHONUTF8": "1"
+      },
+      "args": [
+        "--live"
+      ]
+    },
+    {
       "name": "딥러닝 vs GARCH 결과판만 보기 (3초)",
       "type": "debugpy",
       "request": "launch",
