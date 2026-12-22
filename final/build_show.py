@@ -61,3 +61,6 @@ src = (SH / "src.html").read_text(encoding="utf-8")
 (SH / "index.html").write_text(src.replace("/*DATA*/null", js), encoding="utf-8")
 print("data", len(js) // 1024, "KB ·", {k: D["inv"]["three"][i]["cfg"] for i, k in enumerate("abc")}, D["beat"], D["n_univ"])
 print([ (y["y"], y["ret"]) for y in D["wf"]["years"]][:4], D["evo"])
+
+import merge_dl
+merge_dl.run()
