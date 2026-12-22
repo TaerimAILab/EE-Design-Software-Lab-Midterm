@@ -1,7 +1,56 @@
 {
   "version": "0.2.0",
   "configurations": [
-    {"name": "라이브 시연 (단계마다 엔터)", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/final/demo.py", "console": "integratedTerminal", "cwd": "${workspaceFolder}", "env": {"PYTHONUTF8": "1"}},
-    {"name": "라이브 시연 (자동)", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/final/demo.py", "args": ["--auto"], "console": "integratedTerminal", "cwd": "${workspaceFolder}", "env": {"PYTHONUTF8": "1"}}
+    {
+      "name": "라이브 시연 (단계마다 엔터)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/final/demo.py",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "PYTHONUTF8": "1"
+      }
+    },
+    {
+      "name": "라이브 시연 (자동)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/final/demo.py",
+      "args": [
+        "--auto"
+      ],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "PYTHONUTF8": "1"
+      }
+    },
+    {
+      "name": "딥러닝 vs GARCH 시연 (단계마다 엔터)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/final/dl_demo.py",
+      "args": [],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "PYTHONUTF8": "1"
+      }
+    },
+    {
+      "name": "딥러닝 vs GARCH 시연 (자동)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/final/dl_demo.py",
+      "args": [
+        "--auto"
+      ],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "PYTHONUTF8": "1"
+      }
+    }
   ]
 }

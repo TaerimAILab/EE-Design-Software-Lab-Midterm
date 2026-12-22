@@ -49,5 +49,12 @@ if __name__ == "__main__":
     tk = "TSLA" if "TSLA" in px.columns else px.columns[0]
     ex = pd.DataFrame({"garch": sig[tk], "nn": nn_[tk], "rv": R[tk].rolling(20).std().shift(-20) * np.sqrt(252)}).loc["2020-01-01":"2021-06-30"].resample("W").last()
     out["example"] = dict(ticker=tk, rows=[[str(d.date()), *(None if np.isnan(v) else round(float(v), 4) for v in r)] for d, r in zip(ex.index, ex.to_numpy())])
+    # 왜: 두 엔진의 예민함과 국면별 성과 (2019-01 ~ 2026-10)
+    a, z = C.TEST; ph = {}
+    runs = {sn: C.run(C.BASE, px, P, rf, a, z) for sn, P in (("GARCH 엔진", P_g), ("딥러닝 엔진", P_n))}
+    for lab, (p0, p1) in {"상승장 2019-01 ~ 2021-02": ("2019-01-02", "2021-02-17"), "하락장 2021-02 ~ 2023-06": ("2021-02-17", "2023-06-23"), "회복 2023-06 ~ 2026-10": ("2023-06-23", "2026-10-23")}.items():
+        ph[lab] = {sn: dict(ret=float(r[0].loc[p0:p1].iloc[-1] / r[0].loc[p0:p1].iloc[0] - 1), expo=float(r[1].loc[p0:p1].mean())) for sn, r in runs.items()}
+    jit = {sn: float(np.log(s.loc[a:z]).diff().abs().stack().median()) for sn, s in (("GARCH 엔진", sig), ("딥러닝 엔진", nn_))}
+    out["why"] = dict(phases=ph, jitter=jit); print("국면:", ph, "\n하루 σ̂ 변화 중앙값:", jit)
     seal_body = (OUT / "dl_seal.json").read_text(encoding="utf-8"); out["seal"] = dict(json.loads(seal_body), hash=hashlib.sha256(seal_body.encode("utf-8")).hexdigest())
     (OUT / "dl_compare.json").write_text(json.dumps(out, ensure_ascii=False, default=float), encoding="utf-8"); print("저장: final/out/dl_compare.json")
