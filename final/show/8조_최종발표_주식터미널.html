@@ -152,6 +152,7 @@ canvas{display:block}
 .vterm{flex:1;margin:0;padding:6px 18px 14px;overflow:hidden;font:16px/1.42 var(--mono);color:#cccccc;white-space:pre}
 .vterm .r{color:#f14c4c}.vterm .b{color:#3b8eea}.vterm .y{color:#f5f543}.vterm .g{color:#23d18b}.vterm .c{color:#29b8db}.vterm .m{color:#d670d6}.vterm .d{color:#8a8a8a}.vterm .w{color:#fff}.vterm .bo{font-weight:800}.vterm .ln{display:block;min-height:1.42em}
 [data-term="C"] .vcode,[data-term="C"] .vtabs{display:none}
+.ofb{width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}.s.on .ofb{width:var(--w);transition-delay:calc(var(--d,0)*1ms)}
 .vstat{height:26px;background:#007acc;display:flex;gap:22px;align-items:center;padding:0 14px;font:13px 'Segoe UI',var(--kr);color:#fff}
 </style>
 </head>
@@ -622,6 +623,15 @@ canvas{display:block}
     <aside>왜 이런 일이 생겼을까요. 딥러닝의 변동성 예측은 하루하루 훨씬 크게 움직입니다. 하루 변화의 중앙값이 규칙의 1.65배입니다. 이 예민함이 상승장에서는 더 빨리 비중을 늘려 더 벌게 했지만, 긴 하락장에서는 반등마다 다시 비중을 키워 더 잃게 했습니다. 다음 날을 맞히는 능력과, 오래 버티는 능력은 다른 것이었습니다.</aside>
   </section>
 
+  <!-- 10-2 과적합 위험 -->
+  <section class="s" data-sec="DL · OVERFIT RISK">
+    <div class="eye in">왜 규칙인가</div>
+    <div class="h in" style="--d:100">시장은 <em>자연법칙이 아니다</em></div>
+    <div class="abs" style="left:96px;top:250px;width:860px" id="dl-of-left"></div>
+    <div class="abs" style="left:1000px;top:250px;width:824px" id="dl-of-right"></div>
+    <aside>여기서 저희가 내린 판단을 말씀드리겠습니다. 시장은 자연법칙이 아닙니다. 중력은 2001년에도 2026년에도 같지만, 시장의 규칙은 금리와 참여자와 제도가 바뀌면 함께 바뀝니다. GARCH는 식의 모양을 경제 이론이 정하고 데이터는 종목마다 숫자 세 개만 맞춥니다. 반면 딥러닝은 식의 모양까지 과거 데이터에서 배웁니다. 과거에 많이 맞출수록, 바뀐 미래에서 틀릴 위험, 즉 과적합 위험이 커집니다. 실제로 저희 데이터에도 그 징후가 있었습니다. 설정을 고를 때 본 2018년까지는 딥러닝이 67%의 날에 이겼지만, 봉인 후 처음 보는 구간에서는 56%로 줄었고 통계적 확신도 사라졌습니다. 그리고 더 예민한 예측은 하락장에서 더 깊은 낙폭으로 이어졌습니다.</aside>
+  </section>
+
   <!-- 11 VS Code 3 -->
   <section class="s" data-sec="DL · LIVE · RESULT">
     <div class="eye in" style="color:var(--green)">시연 3 · 결과를 찾다</div>
@@ -1013,6 +1023,27 @@ $('#dl-verdict').innerHTML=`<b style="color:var(--blue)">규칙 승.</b> 예측 
 const jr=WHY.jitter['딥러닝 엔진']/WHY.jitter['GARCH 엔진'];
 $('#dl-why-side').innerHTML=`<div class="card in" style="--d:300;padding:26px 30px"><div class="lab">하루 예측 변동성 σ 변화의 중앙값</div><div class="row" style="align-items:baseline;gap:20px;margin-top:10px"><span style="font:800 44px var(--num);color:var(--blue)">${(WHY.jitter['GARCH 엔진']*100).toFixed(1)}%</span><span class="t24">규칙</span><span style="font:800 44px var(--num);color:var(--violet)">${(WHY.jitter['딥러닝 엔진']*100).toFixed(1)}%</span><span class="t24">딥러닝</span></div><div style="font:900 36px var(--kr);margin-top:10px">딥러닝이 <span style="color:var(--violet)" data-count="${jr}" data-fmt="f2x" data-delay="600">0</span> 더 예민</div></div>
   <div class="card in" style="--d:2600;padding:26px 30px;margin-top:20px"><div style="font:900 30px var(--kr)">맞히는 것 ≠ 버티는 것</div><div class="t24" style="margin-top:10px;font-size:21px">예민한 예측은 다음 날 평균 오차는 줄인다. 하지만 긴 하락장에선 반등마다 비중을 다시 키워 <b style="color:var(--up)">더 깊이 빠졌다</b>. 평균 투자 비율은 둘 다 79% 안팎으로 같았다.</div></div>`;
+// 과적합 위험
+(function(){const A=D.cmp.periods['2005~2018 (설계 전)'],B=P19,g=ST['GARCH 엔진'],n=ST['딥러닝 엔진'],jr=WHY.jitter['딥러닝 엔진']/WHY.jitter['GARCH 엔진'];
+  const fp=p=>p<1e-4?'0.0001 미만':p.toFixed(p<0.01?4:2);
+  $('#dl-of-left').innerHTML=`<div class="card in" style="--d:250;padding:28px 32px"><div class="lab">식의 모양을 누가 정했나</div>
+    <div class="row" style="gap:20px;margin-top:18px;align-items:stretch">
+      <div style="flex:1;padding:20px 22px;border-radius:12px;background:rgba(76,141,255,.08);border:1px solid rgba(76,141,255,.35)"><div style="font:900 28px var(--kr);color:var(--blue)">규칙 · GARCH</div><div class="mono" style="font:700 21px var(--mono);margin-top:10px;color:var(--ink)">σ²ₜ₊₁ = ω + α·r²ₜ + β·σ²ₜ</div><div class="t24" style="font-size:19px;margin-top:10px">모양은 <b style="color:var(--ink)">경제 이론</b>이 정함<br>(변동성 군집 · 평균 회귀)<br>데이터는 <b style="color:var(--ink)">숫자 3개</b>만 맞춤</div></div>
+      <div style="flex:1;padding:20px 22px;border-radius:12px;background:rgba(180,140,255,.08);border:1px solid rgba(180,140,255,.35)"><div style="font:900 28px var(--kr);color:var(--violet)">학습 · GRU</div><div class="mono" style="font:700 21px var(--mono);margin-top:10px;color:var(--ink)">σ²ₜ₊₁ = f(지난 ${D.cmp.seal.cfg.L}일) = ?</div><div class="t24" style="font-size:19px;margin-top:10px">모양까지 <b style="color:var(--ink)">과거 데이터</b>가 정함<br>파라미터 <b style="color:var(--ink)">${D.npar.toLocaleString()}개</b></div></div>
+    </div></div>
+    <div class="card in" style="--d:900;padding:26px 32px;margin-top:22px;border-color:rgba(255,180,0,.4);background:rgba(255,180,0,.05)">
+      <div style="font:900 30px/1.35 var(--kr)">중력은 2001년에도 2026년에도 같다.<br><span style="color:var(--amber)">시장의 규칙은 바뀐다.</span></div>
+      <div class="t24" style="margin-top:12px;font-size:21px">과거에 많이 맞출수록, 바뀐 미래에서 틀릴 위험이 커진다 → <b style="color:var(--ink)">과적합 위험</b></div></div>`;
+  const bar=(lab,a,b,fa,fb,d,max)=>`<div style="margin-top:14px"><div class="t24" style="font-size:18px">${lab}</div>
+    <div class="row" style="align-items:center;gap:12px;margin-top:6px"><span class="mono" style="width:150px;font-size:16px;color:var(--dim)">설정 고를 때 본 ~2018</span><div style="flex:1;height:22px;background:#111722;border-radius:5px;overflow:hidden"><div class="ofb" style="--w:${Math.min(100,a/max*100)}%;--d:${d};height:100%;background:var(--violet)"></div></div><b style="width:120px;text-align:right;font:800 24px var(--num);color:var(--violet)">${fa}</b></div>
+    <div class="row" style="align-items:center;gap:12px;margin-top:6px"><span class="mono" style="width:150px;font-size:16px;color:var(--dim)">봉인 후 2019~</span><div style="flex:1;height:22px;background:#111722;border-radius:5px;overflow:hidden"><div class="ofb" style="--w:${Math.min(100,b/max*100)}%;--d:${d+300};height:100%;background:#7d68a8"></div></div><b style="width:120px;text-align:right;font:800 24px var(--num);color:#b9a6e0">${fb}</b></div></div>`;
+  let ov='';
+  if(D.ov){const o=D.ov;ov=`<div class="card in" style="--d:2300;padding:22px 28px;margin-top:20px"><div class="lab">징후 3 · 배운 데이터 vs 다음 해 (EWMA 대비 개선, 해마다 재학습한 22개 모델)</div><div class="t24" style="margin-top:10px;font-size:20px">${o.text}</div></div>`;}
+  $('#dl-of-right').innerHTML=`<div class="card in" style="--d:500;padding:26px 30px"><div class="lab">우리 데이터의 징후 1 · 봉인 후 우위의 일관성</div>
+      ${bar('딥러닝이 GARCH보다 정확했던 날의 비율',A.nn_win_days,B.nn_win_days,pc(A.nn_win_days),pc(B.nn_win_days),900,.8)}
+      <div class="t24" style="margin-top:14px;font-size:19px">통계적 확신(DM 검정 p): <b style="color:var(--violet)">${fp(A.dm_p)}</b> → <b style="color:#b9a6e0">${fp(B.dm_p)}</b> · 평균 차이는 남았지만 <b style="color:var(--ink)">뚜렷함이 사라졌다</b></div></div>
+    <div class="card in" style="--d:1600;padding:24px 30px;margin-top:20px"><div class="lab">징후 2 · 과민 반응</div>
+      <div class="t24" style="margin-top:10px;font-size:20px">하루 예측 변화가 규칙의 <b style="color:var(--violet)">${jr.toFixed(2)}배</b> → 긴 하락장에서 낙폭 <b style="color:var(--up)">${pc(n.MDD,0)}</b> vs 규칙 <b style="color:var(--blue)">${pc(g.MDD,0)}</b></div></div>`+ov;})();
 // 결론: 두 라운드의 승자를 크게
 (function(){const g=ST['GARCH 엔진'],n=ST['딥러닝 엔진'],ga=ST2['GARCH 엔진'],na=ST2['딥러닝 엔진'];
   const card=(o)=>`<div class="card in" style="--d:${o.d};flex:1;padding:30px 36px 28px;position:relative;border:2px solid ${o.c};box-shadow:0 0 ${o.star?60:0}px color-mix(in srgb,${o.c} 30%,transparent)">

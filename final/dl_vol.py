@@ -103,7 +103,8 @@ if __name__ == "__main__":
             res.append(dict(cfg, qlike=q_nn, garch=q_g, sec=round(time.time() - t0)))
             assert np.isfinite(q_nn), "QLIKE가 유한하지 않다"
             print(f"  L={cfg['L']:2d} h={cfg['h']:2d} layers={cfg['layers']}  QLIKE {q_nn:.4f}  (GARCH {q_g:.4f})  {time.time()-t0:.0f}초", flush=True)
-        best = min(res, key=lambda r: r["qlike"] - r["garch"])   # 같은 칸의 GARCH 대비 개선폭으로 고른다(설정마다 비교 칸이 조금 달라서); cfg = {k: best[k] for k in ("L", "h", "layers", "lr", "epochs", "n")}
+        best = min(res, key=lambda r: r["qlike"] - r["garch"])   # 같은 칸의 GARCH 대비 개선폭으로 고른다(설정마다 비교 칸이 조금 달라서)
+        cfg = {k: best[k] for k in ("L", "h", "layers", "lr", "epochs", "n")}
         body = json.dumps(dict(created=pd.Timestamp.now(tz="Asia/Seoul").strftime("%Y-%m-%d %H:%M:%S %z"), rule="학습 ~2014, 검증 2015~2018에서 같은 칸 GARCH 대비 QLIKE 개선폭 최대. 2019 이후 데이터 미사용",
                                cfg=cfg, grid=res), ensure_ascii=False, indent=1)
         (OUT / "dl_seal.json").write_text(body, encoding="utf-8")
