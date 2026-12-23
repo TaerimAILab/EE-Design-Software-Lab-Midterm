@@ -2,6 +2,7 @@
 원본 locust.run()을 그대로 쓰고, 패널 정의도 원본(locust_layers / locust_volexit / locust_4b_ab)과 같은 식이다.
 """
 import sys, pathlib, warnings
+if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8")   # 한글 윈도 기본 인코딩(cp949)에서도 기호가 깨지거나 멈추지 않게
 import numpy as np, pandas as pd
 ROOT = pathlib.Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT))
 warnings.filterwarnings("ignore")

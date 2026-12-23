@@ -6,6 +6,7 @@
 """
 import sys; sys.argv = sys.argv[:1]
 import warnings; warnings.filterwarnings("ignore")
+import os; os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")   # 병렬 작업마다 스레드를 따로 띄우지 않게(메모리 절약)
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np, pandas as pd
 
@@ -64,7 +65,7 @@ if __name__ == "__main__":
         J += [("비용", f"원래 4b 비용 {c:.1%}", dict(set="원래 4b", cost=c), 10, 0), ("비용", f"a2·B2·C1 비용 {c:.1%}", dict(cost=c), 10, 0)]
     J += [("명단", "원래 4b 명단 70%", dict(set="원래 4b"), 0, 20), ("명단", "a2·B2·C1 명단 70%", {}, 0, 20)]
     J.sort(key=lambda j: -(j[3] + j[4] * 1.2))
-    with ProcessPoolExecutor(max_workers=8) as ex: rows = list(ex.map(work, J))
+    with ProcessPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as ex: rows = list(ex.map(work, J))
     import locust as LC
     T = pd.DataFrame(rows); T.to_csv(LC.DATA / "locust_4b_validate.csv", index=False)
     pct = lambda x: "" if pd.isna(x) else f"{x:.1%}"

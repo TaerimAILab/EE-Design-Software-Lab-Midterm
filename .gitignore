@@ -1,0 +1,5 @@
+제출/
+__pycache__/
+final/friend_ppt/*
+!final/friend_ppt/capture.py
+final/share/

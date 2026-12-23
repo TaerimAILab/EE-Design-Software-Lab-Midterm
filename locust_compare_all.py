@@ -6,6 +6,7 @@
 """
 import sys; sys.argv = sys.argv[:1]
 import warnings; warnings.filterwarnings("ignore")
+import os; os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")   # 병렬 작업마다 스레드를 따로 띄우지 않게(메모리 절약)
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np, pandas as pd
 NR, ND = 30, 20
@@ -72,7 +73,7 @@ def work(job):
 if __name__ == "__main__":
     J = [(n, p) for n in ("1", "2", "3", "4b", "4b확장") for p in ("main", "rand", "list") if not (n == "1" and p == "rand")]
     J.sort(key=lambda j: {"rand": 0, "list": 1, "main": 2}[j[1]])
-    with ProcessPoolExecutor(max_workers=8) as ex: res = list(ex.map(work, J))
+    with ProcessPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as ex: res = list(ex.map(work, J))
     T = pd.DataFrame(res).groupby("전략").first()
     import locust as LC
     from locust_4b_ab import px, rf

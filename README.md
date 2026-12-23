@@ -8,6 +8,8 @@
 | 파일 | 역할 |
 |---|---|
 | `locust.py` | **엔진 + 하네스 본체.** `run()` 한 함수가 백테스트 전체를 돌린다. 슬롯 4개, 그린라이트 선별, 델타 조절, 손절, 횡보 탈출(vx), 재진입 관문(reentry_ok), 교체(swap), 현금 규칙(pool) |
+| `pocket.py` | **최종 모델.** 델타 상한 2 + 현금 주머니. 중간발표 모델·딥러닝 대조군·QQQ와 비교하고 발표 숫자와 대조 |
+| `final/` | 딥러닝(GRU) 대조군, 봉인·워크포워드·가상 시장 검증, 데이터 출처 증명 |
 | `garch_panel.py` | 종목별 GARCH(1,1) 예측 변동성 패널 생성 (매년 말 재추정, t일 종가 → t+1 예측) |
 | `locust_layers.py` | 방향 보정(σ̂⁻ = σ̂·√clip(2·하락제곱합/전체, 0.25, 2))과 20일선 추세 배수(1.25/0.75) 정의. 비교 전략 1~4b |
 | `locust_volexit.py` | 횡보 탈출 규칙(변동성 크기+방향)과 그 판별 검증 |
@@ -24,7 +26,8 @@
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python locust_compare_all.py        # 최종 비교표 (8코어 병렬, 수 분)
+python pocket.py                    # 최종 모델 + 발표 숫자 대조 (약 10초)
+python locust_compare_all.py        # 중간발표 최종 비교표 (4개 병렬, 수 분)
 python locust_4b_validate.py        # 강건성 검증
 ```
 

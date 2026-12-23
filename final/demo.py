@@ -8,6 +8,7 @@
 4) 역설계: 견딜 낙폭을 입력받아 설정을 찾아 준다
 """
 import sys, json, time, hashlib, pathlib, subprocess, os
+if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8")   # 한글 윈도 기본 인코딩(cp949)에서도 기호가 깨지거나 멈추지 않게
 import numpy as np, pandas as pd
 HERE = pathlib.Path(__file__).resolve().parent; OUT = HERE / "out"
 sys.path.insert(0, str(HERE))

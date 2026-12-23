@@ -13,6 +13,7 @@
 산출: data/universe_{us,kr}.csv, data/locust_trades_<시장>.csv, locust.png
 """
 import sys
+if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8")   # 한글 윈도 기본 인코딩(cp949)에서도 기호가 깨지거나 멈추지 않게
 import warnings
 from pathlib import Path
 
